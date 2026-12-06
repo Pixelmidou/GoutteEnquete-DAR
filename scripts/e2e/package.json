@@ -1,0 +1,8 @@
+{
+  "name": "goutte-enquete-e2e",
+  "private": true,
+  "version": "1.0.0",
+  "description": "Tests navigateur facultatifs ; Node n'est pas nécessaire à l'application.",
+  "scripts": {"test": "playwright test", "install-browser": "playwright install chromium"},
+  "devDependencies": {"@playwright/test": "1.65.2"}
+}

@@ -1,0 +1,140 @@
+openapi: 3.0.3
+info:
+  title: GoutteEnquête — API de coordination
+  version: 1.0.0
+  description: >-
+    Yassine Lamouchi et Mohamed Khabou — LSI3 2.1 — 2026/2027.
+    Authentification par session. Obtenir un token avec GET /api/auth/csrf puis envoyer
+    sa valeur avec le headerName retourné pour tous les POST. Relire le token après login.
+    Données simulées ; aucune commande de vanne physique.
+servers:
+  - url: /
+security:
+  - session: []
+paths:
+  /api/health:
+    get:
+      security: []
+      summary: Liveness du processus web (pas la disponibilité de toutes ses dépendances)
+      responses:
+        '200': {description: Processus disponible}
+  /api/auth/csrf:
+    get:
+      security: []
+      summary: Obtenir le token CSRF associé aux cookies de session
+      responses:
+        '200': {description: Objet contenant token et headerName}
+  /api/auth/login:
+    post:
+      security: []
+      summary: Ouvrir une session (token CSRF requis)
+      requestBody:
+        required: true
+        content:
+          application/x-www-form-urlencoded:
+            schema:
+              type: object
+              required: [username, password]
+              properties:
+                username: {type: string, example: coordinateur}
+                password: {type: string, format: password}
+      responses:
+        '200': {description: Session ouverte}
+        '401': {description: Identifiants invalides}
+        '403': {description: CSRF invalide}
+  /api/auth/logout:
+    post:
+      summary: Fermer la session (CSRF requis)
+      responses:
+        '204': {description: Session fermée}
+  /api/me:
+    get:
+      summary: Utilisateur connecté et rôle
+      responses:
+        '200': {description: username et role (COORDINATOR ou AGENT)}
+        '401': {description: Session absente}
+  /api/snapshot:
+    get:
+      summary: État canonique obtenu par un appel RMI réel
+      responses:
+        '200':
+          description: serverTime et state (secteurs, incidents, enquêtes, audit, tendances)
+        '503': {description: Cœur RMI indisponible}
+  /api/commands:
+    post:
+      summary: Exécuter une commande métier (CSRF requis)
+      description: >-
+        Une clé requestId unique par utilisateur protège les 1000 derniers reçus du serveur.
+        Une répétition identique renvoie REPLAYED. Une clé réutilisée pour une autre charge
+        renvoie IDEMPOTENCY_CONFLICT. Ne pas changer de clé pour un retry incertain.
+        Coordinateur seulement pour INJECT, REPAIR, RESOLVE, PAUSE, RESUME et RESET.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Command'
+      responses:
+        '200': {description: ok=true, code OK ou REPLAYED, target}
+        '403': {description: Droits insuffisants ou protection CSRF}
+        '409': {description: Invariant métier non satisfait, code explicite}
+        '503': {description: Service distant indisponible, résultat potentiellement incertain}
+  /api/events:
+    get:
+      summary: Notifications SSE (ready, water-event, heartbeat)
+      description: Notifications indicatives ; relire /api/snapshot. Pas de replay SSE par Last-Event-ID.
+      responses:
+        '200':
+          description: Flux de notifications
+          content:
+            text/event-stream:
+              schema: {type: string}
+  /api/diagnostics:
+    get:
+      summary: État réel RMI, JMS, JNDI et compteurs du processus/cœur
+      responses:
+        '200': {description: Compteurs et connectivité ; pas de secrets}
+  /api/weather:
+    get:
+      summary: Météo de Sousse, Open-Meteo facultatif, cache 10 minutes et timeout 3 secondes
+      responses:
+        '200': {description: available=false en cas d’indisponibilité ; aucune météo inventée}
+  /api/export/audit.csv:
+    get:
+      summary: Export CSV UTF-8 du journal, avec protection contre les formules
+      responses:
+        '200':
+          description: Fichier CSV
+          content:
+            text/csv:
+              schema: {type: string}
+  /api/export/state.json:
+    get:
+      summary: Export JSON du snapshot et des données de démonstration
+      responses:
+        '200': {description: Snapshot JSON}
+components:
+  securitySchemes:
+    session:
+      type: apiKey
+      in: cookie
+      name: JSESSIONID
+  schemas:
+    Command:
+      type: object
+      required: [requestId, action]
+      properties:
+        requestId:
+          type: string
+          pattern: '^[A-Za-z0-9-]{8,64}$'
+          example: a623cf64-25c7-43f1-b2cd-d39c4cf1a019
+        action:
+          type: string
+          enum: [START_TEST, COMPLETE_TEST, CANCEL_TEST, INJECT, REPAIR, RESOLVE, PAUSE, RESUME, RESET]
+        sectorId:
+          type: string
+          enum: [A1, A2, A3, B1, B2, B3]
+          description: Pour START_TEST, INJECT, REPAIR et RESOLVE
+        testId:
+          type: string
+          description: Pour COMPLETE_TEST et CANCEL_TEST

@@ -1,0 +1,87 @@
+name: goutte-enquete
+x-common: &common
+  image: goutte-enquete:1.0.0
+  build: .
+  init: true
+  restart: unless-stopped
+  stop_grace_period: 20s
+  security_opt:
+    - no-new-privileges:true
+  cap_drop:
+    - ALL
+  networks:
+    - water
+x-env: &environment
+  GE_SERVICE_TOKEN: ${GE_SERVICE_TOKEN:-local-demo-change-me-2027}
+  GE_INGEST_SECRET: ${GE_INGEST_SECRET:-local-sensor-change-me-2027}
+  GE_BROKER_USER: ${GE_BROKER_USER:-goutte}
+  GE_BROKER_PASSWORD: ${GE_BROKER_PASSWORD:-local-broker-change-me}
+  GE_BROKER_URL: tcp://broker:61616
+  GE_RMI_HOST: core
+  GE_RMI_PORT: 1099
+  GE_RMI_OBJECT_PORT: 1100
+  GE_UDP_HOST: core
+  GE_UDP_PORT: 9876
+  GE_DATA: /app/data
+services:
+  broker:
+    <<: *common
+    environment:
+      <<: *environment
+      GE_ROLE: broker
+    volumes:
+      - broker-data:/app/data
+    healthcheck:
+      test: ["CMD", "bash", "-c", "echo > /dev/tcp/127.0.0.1/61616"]
+      interval: 10s
+      timeout: 3s
+      retries: 8
+      start_period: 20s
+  core:
+    <<: *common
+    environment:
+      <<: *environment
+      GE_ROLE: core
+    volumes:
+      - core-data:/app/data
+    depends_on:
+      broker:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "bash", "-c", "echo > /dev/tcp/127.0.0.1/1099"]
+      interval: 10s
+      timeout: 3s
+      retries: 8
+      start_period: 20s
+  web:
+    <<: *common
+    environment:
+      <<: *environment
+      GE_ROLE: web
+      GE_DEMO_PASSWORD: ${GE_DEMO_PASSWORD:-Goutte2027!}
+      GE_WEATHER: ${GE_WEATHER:-true}
+    ports:
+      - "${GE_WEB_BIND:-127.0.0.1}:${GE_WEB_PORT:-8080}:8080"
+    depends_on:
+      core:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "bash", "-c", "echo > /dev/tcp/127.0.0.1/8080"]
+      interval: 10s
+      timeout: 3s
+      retries: 8
+      start_period: 20s
+  simulator:
+    <<: *common
+    environment:
+      <<: *environment
+      GE_ROLE: simulator
+    depends_on:
+      core:
+        condition: service_healthy
+volumes:
+  core-data:
+  broker-data:
+networks:
+  water:
+    driver: bridge
