@@ -1,4 +1,12 @@
+<div align="center">
+   
 # GoutteEnquête
+
+### 🌐 [Live Demo — goutte-enquete-demo.onrender.com](https://goutte-enquete-demo.onrender.com/)
+
+---
+
+</div>
 
 ### Observer les débits. Coordonner les tests. Comprendre les anomalies.
 
@@ -38,11 +46,11 @@ Le mode `all` crée le broker, le registre RMI, le service, le collecteur UDP et
 
 ### Comptes de démonstration
 
-| Identifiant | Rôle | Mot de passe par défaut |
-|---|---|---|
-| `coordinateur` | Coordination et commandes de simulation | `Goutte2027!` |
-| `yassine` | Agent : ses propres tests | `Goutte2027!` |
-| `mohamed` | Agent : ses propres tests | `Goutte2027!` |
+| Identifiant    | Rôle                                    | Mot de passe par défaut |
+| -------------- | --------------------------------------- | ----------------------- |
+| `coordinateur` | Coordination et commandes de simulation | `Goutte2027!`           |
+| `yassine`      | Agent : ses propres tests               | `Goutte2027!`           |
+| `mohamed`      | Agent : ses propres tests               | `Goutte2027!`           |
 
 Les boutons de comptes préremplissent le mot de passe **de démonstration par défaut**. Si `GE_DEMO_PASSWORD` a été changé, saisir la nouvelle valeur manuellement.
 
@@ -76,12 +84,12 @@ docker compose down
 
 Compose crée :
 
-| Service | Responsabilité | Stockage |
-|---|---|---|
-| `broker` | ActiveMQ, messages JMS persistants | volume `broker-data` |
-| `core` | RMI, réception UDP, invariants, H2 et outbox | volume `core-data` |
-| `web` | HTTP, sessions, contrôle des rôles, SSE, client RMI et consommateur JMS | sessions en mémoire |
-| `simulator` | Six compteurs signés, envoi UDP, lecture du plan de simulation par RMI | aucun |
+| Service     | Responsabilité                                                          | Stockage             |
+| ----------- | ----------------------------------------------------------------------- | -------------------- |
+| `broker`    | ActiveMQ, messages JMS persistants                                      | volume `broker-data` |
+| `core`      | RMI, réception UDP, invariants, H2 et outbox                            | volume `core-data`   |
+| `web`       | HTTP, sessions, contrôle des rôles, SSE, client RMI et consommateur JMS | sessions en mémoire  |
+| `simulator` | Six compteurs signés, envoi UDP, lecture du plan de simulation par RMI  | aucun                |
 
 Seul HTTP est publié, sur `127.0.0.1:8080`. Les ports RMI, UDP et ActiveMQ restent dans le réseau Compose. Les conteneurs tournent avec un utilisateur non root et les capacités Linux supprimées. Les healthchecks sont des vérifications TCP de démarrage, **pas une certification de santé métier**.
 
@@ -163,18 +171,18 @@ Un test a un bail de **90 secondes**. À son expiration, le secteur est libéré
                       (plan lu par RMI)
 ```
 
-| Technologie | Preuve dans le code | Responsabilité |
-|---|---|---|
-| **Sockets UDP** | `RuntimeCluster.startCore()`, `simulate()`, `SensorSecurity` | DatagramSocket, six sources logiques, JSON, signature, séquence, fraîcheur |
-| **RMI** | `WaterService`, `RemoteGateway`, `InvestigationEngine` | Interface distante, Registry, export sur port fixe, appels réseau, erreurs distantes |
-| **JMS** | `JmsHub`, outbox dans `StateRepository` | TextMessage, Topic, Queue, abonnement durable, sessions transactionnelles et acquittement client |
-| **JNDI** | Constructeur de `JmsHub` | InitialContext et trois lookup effectifs, ressources nommées |
-| **Docker** | `Dockerfile`, `compose.yaml` | Réseau privé, services distincts, volumes, utilisateur non root |
-| **API externe** | `WeatherService` | Appel HTTPS réel à Open-Meteo, URL fixe, timeouts, cache, repli hors ligne |
-| **Sécurité web** | `SecurityConfig` | BCrypt, sessions, rôles, CSRF, CSP, cookies HttpOnly/SameSite |
-| **Persistance** | `StateRepository` | H2 embarqué, transactions SQL et outbox |
-| **Temps réel web** | `ApiController`, `app.js` | SSE, heartbeat et relecture canonique ; polling de secours |
-| **Qualité** | `src/test`, `scripts/e2e`, `.github/workflows` | JUnit, tests d’intégration réels, Playwright facultatif, CI |
+| Technologie        | Preuve dans le code                                          | Responsabilité                                                                                   |
+| ------------------ | ------------------------------------------------------------ | ------------------------------------------------------------------------------------------------ |
+| **Sockets UDP**    | `RuntimeCluster.startCore()`, `simulate()`, `SensorSecurity` | DatagramSocket, six sources logiques, JSON, signature, séquence, fraîcheur                       |
+| **RMI**            | `WaterService`, `RemoteGateway`, `InvestigationEngine`       | Interface distante, Registry, export sur port fixe, appels réseau, erreurs distantes             |
+| **JMS**            | `JmsHub`, outbox dans `StateRepository`                      | TextMessage, Topic, Queue, abonnement durable, sessions transactionnelles et acquittement client |
+| **JNDI**           | Constructeur de `JmsHub`                                     | InitialContext et trois lookup effectifs, ressources nommées                                     |
+| **Docker**         | `Dockerfile`, `compose.yaml`                                 | Réseau privé, services distincts, volumes, utilisateur non root                                  |
+| **API externe**    | `WeatherService`                                             | Appel HTTPS réel à Open-Meteo, URL fixe, timeouts, cache, repli hors ligne                       |
+| **Sécurité web**   | `SecurityConfig`                                             | BCrypt, sessions, rôles, CSRF, CSP, cookies HttpOnly/SameSite                                    |
+| **Persistance**    | `StateRepository`                                            | H2 embarqué, transactions SQL et outbox                                                          |
+| **Temps réel web** | `ApiController`, `app.js`                                    | SSE, heartbeat et relecture canonique ; polling de secours                                       |
+| **Qualité**        | `src/test`, `scripts/e2e`, `.github/workflows`               | JUnit, tests d’intégration réels, Playwright facultatif, CI                                      |
 
 **JNDI ne constitue pas un annuaire distant autonome.** Ici, le fournisseur ActiveMQ construit/résout les ressources JMS à partir de propriétés, puis les connexions utilisent TCP. Le registre RMI ne doit pas être présenté comme une utilisation de JNDI.
 
@@ -296,23 +304,23 @@ Lancer dans cet ordre, attendre le message `ready` de chacun. Les configurations
 
 ### Variables utiles
 
-| Variable | Défaut local | Rôle |
-|---|---|---|
-| `PORT` | `8080` | HTTP |
-| `GE_ROLE` | `all` | all / broker / core / web / simulator |
-| `GE_DATA` | `./data` | Répertoire de données |
-| `GE_RMI_HOST` | `127.0.0.1` | Adresse annoncée par le serveur RMI et utilisée par les clients |
-| `GE_RMI_PORT` | `1099` | Registry |
-| `GE_RMI_OBJECT_PORT` | `1100` | Objet distant |
-| `GE_UDP_HOST` | `127.0.0.1` | Destination UDP du simulateur |
-| `GE_UDP_PORT` | `9876` | Réception UDP |
-| `GE_BROKER_URL` | `tcp://127.0.0.1:61616` | Connexion JMS |
-| `GE_BROKER_PORT` | `61616` | Écoute du broker embarqué |
-| `GE_WEATHER` | `true` | API externe facultative |
-| `GE_DEMO_PASSWORD` | `Goutte2027!` | Mot de passe des trois comptes |
-| `GE_SERVICE_TOKEN` | Voir `.env.example` | Secret interservices RMI |
-| `GE_INGEST_SECRET` | Voir `.env.example` | Secret HMAC des capteurs |
-| `GE_BROKER_USER`, `GE_BROKER_PASSWORD` | Voir `.env.example` | Authentification du broker |
+| Variable                               | Défaut local            | Rôle                                                            |
+| -------------------------------------- | ----------------------- | --------------------------------------------------------------- |
+| `PORT`                                 | `8080`                  | HTTP                                                            |
+| `GE_ROLE`                              | `all`                   | all / broker / core / web / simulator                           |
+| `GE_DATA`                              | `./data`                | Répertoire de données                                           |
+| `GE_RMI_HOST`                          | `127.0.0.1`             | Adresse annoncée par le serveur RMI et utilisée par les clients |
+| `GE_RMI_PORT`                          | `1099`                  | Registry                                                        |
+| `GE_RMI_OBJECT_PORT`                   | `1100`                  | Objet distant                                                   |
+| `GE_UDP_HOST`                          | `127.0.0.1`             | Destination UDP du simulateur                                   |
+| `GE_UDP_PORT`                          | `9876`                  | Réception UDP                                                   |
+| `GE_BROKER_URL`                        | `tcp://127.0.0.1:61616` | Connexion JMS                                                   |
+| `GE_BROKER_PORT`                       | `61616`                 | Écoute du broker embarqué                                       |
+| `GE_WEATHER`                           | `true`                  | API externe facultative                                         |
+| `GE_DEMO_PASSWORD`                     | `Goutte2027!`           | Mot de passe des trois comptes                                  |
+| `GE_SERVICE_TOKEN`                     | Voir `.env.example`     | Secret interservices RMI                                        |
+| `GE_INGEST_SECRET`                     | Voir `.env.example`     | Secret HMAC des capteurs                                        |
+| `GE_BROKER_USER`, `GE_BROKER_PASSWORD` | Voir `.env.example`     | Authentification du broker                                      |
 
 Dans IntelliJ, configurer les variables dans **Run → Edit Configurations → Environment variables**. Le fichier `.env` n’est lu automatiquement que par **Docker Compose**, pas par Spring Boot.
 
@@ -334,7 +342,11 @@ Contrat détaillé : [`src/main/resources/static/openapi.yaml`](src/main/resourc
 Exemple de commande après authentification :
 
 ```json
-{"requestId":"a623cf64-25c7-43f1-b2cd-d39c4cf1a019","action":"START_TEST","sectorId":"B2"}
+{
+  "requestId": "a623cf64-25c7-43f1-b2cd-d39c4cf1a019",
+  "action": "START_TEST",
+  "sectorId": "B2"
+}
 ```
 
 Les erreurs métier sont des codes explicites, traduits par le frontend. Les détails internes et secrets ne sont pas renvoyés au navigateur.
@@ -359,21 +371,21 @@ Ce projet est une **démonstration académique locale**, pas un produit d’expl
 
 ## 10. Dépannage rapide
 
-| Problème | Solution |
-|---|---|
-| SDK incorrect / version de classe | Choisir JDK 17+ dans Project SDK **et Maven Runner**. |
-| Aucun ▶ / imports rouges | Ouvrir comme projet Maven, Reload All Maven Projects, attendre la synchronisation. |
-| Port occupé | Arrêter l’ancienne instance ou modifier les ports correspondants. Ne pas mélanger all et distribué. |
-| `Address already in use` sur 1099/1100 | Un autre registre/service RMI est déjà actif. |
-| Base verrouillée | Ne pas lancer deux cœurs sur le même répertoire `GE_DATA`. |
-| Capteurs périmés | Reprendre la simulation ; en mode distribué vérifier le simulateur, UDP et l’horloge. |
-| `OBSERVATION_PENDING` | Attendre assez de mesures, pas seulement le décompte de l’interface. |
-| `VERIFICATION_PENDING` | Réparer d’abord et attendre trois nouveaux relevés normaux. |
-| `SECTOR_LOCKED` | Terminer/annuler le test du même bâtiment ou attendre son bail de 90 s. |
-| Météo indisponible | Fonctionnement normal hors ligne ; les enquêtes n’en dépendent pas. |
-| Docker ne démarre pas | Démarrer Docker Desktop/daemon, vérifier Compose v2 et les ports. |
-| Erreur CSRF après une longue session | Actualiser la page puis se reconnecter. |
-| URL de preview d’un hébergeur | Configurer HTTPS en frontal et vérifier les cookies/CSRF ; URL frontend toujours relative. |
+| Problème                               | Solution                                                                                            |
+| -------------------------------------- | --------------------------------------------------------------------------------------------------- |
+| SDK incorrect / version de classe      | Choisir JDK 17+ dans Project SDK **et Maven Runner**.                                               |
+| Aucun ▶ / imports rouges               | Ouvrir comme projet Maven, Reload All Maven Projects, attendre la synchronisation.                  |
+| Port occupé                            | Arrêter l’ancienne instance ou modifier les ports correspondants. Ne pas mélanger all et distribué. |
+| `Address already in use` sur 1099/1100 | Un autre registre/service RMI est déjà actif.                                                       |
+| Base verrouillée                       | Ne pas lancer deux cœurs sur le même répertoire `GE_DATA`.                                          |
+| Capteurs périmés                       | Reprendre la simulation ; en mode distribué vérifier le simulateur, UDP et l’horloge.               |
+| `OBSERVATION_PENDING`                  | Attendre assez de mesures, pas seulement le décompte de l’interface.                                |
+| `VERIFICATION_PENDING`                 | Réparer d’abord et attendre trois nouveaux relevés normaux.                                         |
+| `SECTOR_LOCKED`                        | Terminer/annuler le test du même bâtiment ou attendre son bail de 90 s.                             |
+| Météo indisponible                     | Fonctionnement normal hors ligne ; les enquêtes n’en dépendent pas.                                 |
+| Docker ne démarre pas                  | Démarrer Docker Desktop/daemon, vérifier Compose v2 et les ports.                                   |
+| Erreur CSRF après une longue session   | Actualiser la page puis se reconnecter.                                                             |
+| URL de preview d’un hébergeur          | Configurer HTTPS en frontal et vérifier les cookies/CSRF ; URL frontend toujours relative.          |
 
 ## 11. Collaboration et remise
 
